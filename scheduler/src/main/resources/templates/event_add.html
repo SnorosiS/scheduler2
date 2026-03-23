@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>予定を立てる</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #f0f0f0;
+      padding: 20px;
+    }
+
+    .form-box {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 800px;
+      margin-bottom: 30px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    input,
+    textarea,
+    button {
+      padding: 10px;
+      font-size: 16px;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      resize: vertical;
+      width: 100%;
+      height: 100px;
+    }
+
+    .date-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background-color: #45a049;
+    }
+
+    .date-list {
+      margin-top: 20px;
+      background: #f9f9f9;
+      padding: 10px;
+      border-left: 4px solid #4caf50;
+    }
+
+    .date-item {
+      margin: 6px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>予定を立てる</h1>
+
+  <form class="form-box" th:object="${eventAddForm}" th:action="@{/register-event}" method="post">
+    <span>
+      <input type="hidden" th:field="*{loginUser.userId}">
+      <input type="hidden" th:field="*{loginUser.userName}">
+      <input type="hidden" th:field="*{eventId}">
+    </span>
+    <div>
+      <label for="eventTitle">予定タイトル</label><br />
+      <input type="text" th:field="*{eventTitle}" style="width: 100%" required />
+    </div>
+
+    <div>
+      <label for="outline">概要</label><br />
+      <textarea id="outline" th:field="*{outline}"></textarea>
+    </div>
+
+    <h2 style="margin-top: 30px">開催日を追加</h2>
+    <div class="date-row">
+      <label>開始日時：
+        <input type="datetime-local" th:field="*{startDateTime}" required />
+      </label>
+      <label>終了日時：
+        <input type="datetime-local" th:field="*{endDateTime}" />
+      </label>
+    </div>
+
+    <!-- 登録ボタン -->
+    <div style="margin-top: 30px">
+      <button type="submit" class="btn">予定を登録する</button>
+    </div>
+  </form>
+
+  <a href="show-main">
+    <button class="btn">メイン画面に戻る</button>
+  </a>
+</body>
+
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>出欠確認画面</title>
+    <link rel="stylesheet" th:href="@{/css/attendanceCheck.css}">
+</head>
+
+<body>
+    <div th:object="${attendanceCheckForm}">
+        <header>
+            <h1>出欠確認画面</h1>
+            <div>
+                <div class="login-info">ユーザ名：<span th:text="${attendanceCheckForm.loginUser.userName}"></span></div>
+                <div class="login-info">ユーザID：<span th:text="${attendanceCheckForm.loginUser.userId}"></span></div>
+            </div>
+        </header>
+
+        <div class="flex-container">
+            <div class="flex-left">
+                <h2>予定情報</h2>
+                <section>
+                    <h4>予定タイトル</h4>
+                    <div class="event-info" th:text="${attendanceCheckForm.eventInfo.eventTitle}"></div>
+                    <h4>概要</h4>
+                    <div class="event-info" th:text="${attendanceCheckForm.eventInfo.outline}"></div>
+                </section>
+
+                <h2>参加可否一覧</h2>
+                <div class="scroll-box">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th th:class="sticky-top-left">参加者</th>
+                                <th th:each="ped:${attendanceCheckForm.potentialEventList}" th:class="sticky-top">
+                                    <pre class="potential-date-range" th:text="${ped.potentialDateRange}">開催日</pre>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="uad:${attendanceCheckForm.userAttendanceList}">
+                                <td th:class="sticky-left">
+                                    <form th:action="@{/select-user}" method="post">
+                                        <button type="submit" class="button-link" name="selectedUserId"
+                                            th:value="${uad.userId}" th:text="${uad.userName}"></button>
+                                    </form>
+                                </td>
+                                <td class="attendance-status" th:each="as:${uad.attendanceStatusList}">
+                                    <div th:text="${as}"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!-- 横スクロールのテスト用※確認したら削除 -->
+                    <!-- <br>
+                    <table>
+                        <colgroup>
+                            <th:block th:each="i : ${#numbers.sequence(1,100)}">
+                                <col th:style="'width:' + (${i} + 50) + 'px'" />
+                            </th:block>
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th th:each="i, headerStat: ${#numbers.sequence(1,100)}"
+                                    th:class="${headerStat.index==0}?'sticky-top-left':'sticky-top'">列[[${i}]]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="row : ${#numbers.sequence(1,30)}">
+                                <td th:each="col, cellStat : ${#numbers.sequence(1,100)}"
+                                    th:class="${cellStat.index==0}?'sticky-left':''">
+                                    <div>
+                                        データ[[${row}]]-[[${col}]]
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table> -->
+                </div>
+            </div>
+            <div class="flex-right">
+                <div th:if="${#fields.hasGlobalErrors()}" class="global-error">
+                    入力内容にエラーがあります。<br>ご確認ください。
+                </div>
+                <h2>開催日を追加する</h2>
+                <section>
+                    <form th:action="@{/get-event-info}" th:object="${attendanceCheckForm}" method="post">
+                        <div class="input-with-button">
+                            <div>
+                                <h4>開始日時<span class="error">*</span>：
+                                    <input class="input-datetime" type="datetime-local" th:field="*{startDateTime}"
+                                        th:classappend="${#fields.hasErrors('startDateTime')}?'input-error-area':''">
+                                </h4>
+                                <h4>終了日時 ：
+                                    <input class="input-datetime" type="datetime-local" th:field="*{endDateTime}"
+                                        th:classappend="${#fields.hasErrors('endDateTime')}?'input-error-area':''">
+                                </h4>
+                            </div>
+                            <span>
+                                <input type="hidden" th:field="*{entryUserName}">
+                                <input type="hidden" name="strategyKey" value="AddPotentialDate">
+                            </span>
+                            <!-- <span th:each="uad,uadStat:*{userAttendanceList}">
+                    <input type="hidden" th:field="*{userAttendanceList[__${uadStat.index}__].userId}">
+                    <input type="hidden" th:field="*{userAttendanceList[__${uadStat.index}__].userName}">
+                    <input type="hidden" th:each="as,asStat:${uad.attendanceStatusList}"
+                        th:name="|userAttendanceList[${uadStat.index}].attendanceStatusList[${asStat.index}]|"
+                        th:value="${as}">
+                </span> -->
+                            <button class="btn" type="submit" th:text="＋開催日を追加"></button>
+                        </div>
+                        <span th:if="${#fields.hasErrors('startDateTime')}" th:errors="*{startDateTime}"
+                            class="error">
+                        </span>
+                    </form>
+                </section>
+
+                <h2>参加者を追加する</h2>
+                <section>
+                    <form th:action="@{/get-event-info}" th:object="${attendanceCheckForm}" method="post">
+                        <div class="input-with-button">
+                            <h4>参加者氏名<span class="error">*</span>：
+                                <input class="input-text" type="text" th:field="*{entryUserName}"
+                                    th:classappend="${#fields.hasErrors('entryUserName')}?'input-error-area':''">
+                            </h4>
+                            <span>
+                                <input type="hidden" th:field="*{startDateTime}">
+                                <input type="hidden" th:field="*{endDateTime}">
+                                <input type="hidden" name="strategyKey" value="AddEntryUser">
+                            </span>
+                            <!-- <span th:each="ped,pedStat:*{potentialEventList}">
+                    <input type="hidden" th:field="*{potentialEventList[__${pedStat.index}__].potentialDateId}">
+                    <input type="hidden" th:field="*{potentialEventList[__${pedStat.index}__].potentialDateRange}">
+                </span> -->
+                            <button class="btn" type="submit" th:text="＋参加者を追加"></button>
+                        </div>
+                        <span th:if="${#fields.hasErrors('entryUserName')}" th:errors="*{entryUserName}"
+                            class="error">
+                        </span>
+                    </form>
+                </section>
+            </div>
+        </div>
+</body>
+
+</html>

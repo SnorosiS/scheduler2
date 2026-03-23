@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <title>予定一覧</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 2em;
+      }
+      h2,
+      h3 {
+        color: #333;
+      }
+      ul {
+        list-style-type: none;
+        padding-left: 0;
+      }
+      li {
+        background-color: #f0f0f0;
+        margin-bottom: 0.5em;
+        padding: 0.5em;
+        border-radius: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>ようこそ ゲストさん</h2>
+    <p><strong>表示年月：</strong>2025年6月</p>
+
+    <h3>予定一覧</h3>
+<ul>
+  <li th:each="event : ${events}" th:text="${event.eventTitle}">タイトル</li>
+</ul>
+
+    <a href="show-main">
+      <button class="btn">メイン画面に戻る</button>
+    </a>
+  </body>
+</html>

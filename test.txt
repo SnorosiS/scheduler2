@@ -1,0 +1,22 @@
+リポジトリ用意したよ～ほげほげ～
+テキスト変更したよ～ほげほげ～
+
+test
+
+質問したい事
+ポートの理解を深めたい
+
+現状
+Dockerファイルでコンテナにアプリをjarファイルで配置後アプリを起動すると以下エラーが出力
+Error response from daemon: Ports are not available: exposing port TCP 0.0.0.0:3306 -> 127.0.0.1:0: listen tcp 0.0.0.0:3306: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+
+ポート3306はすでに使われていますみたいなやつらしい
+
+直接原因
+docker-compose.ymlのdb部分に「ports "3306:3306"」と記載
+　→すでにローカル環境で開発しているアプリでポート「3306」は使用しているが、
+　 ローカルのポート「3306」とコンテナ内のMySQLをつなげようとして衝突。
+
+回避策
+docker-compose.ymlのdb部分に記載の「ports "3306:3306"」を消す
+
